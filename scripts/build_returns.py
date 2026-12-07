@@ -6,7 +6,7 @@ from tqdm import tqdm
 
 from eva.config import load_config
 from eva.market.events import day0_position, match_calls_to_earnings
-from eva.market.returns import event_returns, returns_wide, sue
+from eva.market.returns import event_returns, realized_vol, returns_wide, sue
 
 
 def main() -> None:
@@ -42,7 +42,9 @@ def main() -> None:
                                     m.estimation_window, m.min_estimation_obs)
         lag = pos - m.sue_price_lag
         price = close[c.ticker].iloc[lag] if lag >= 0 else np.nan
-        base.update(stats, price_lag=price, sue=sue(c.eps_actual, c.eps_estimate, price))
+        base.update(stats, price_lag=price, sue=sue(c.eps_actual, c.eps_estimate, price),
+                    vol_pre=realized_vol(r, pos, (-60, -6)),
+                    vol_post=realized_vol(r, pos, (2, 21)))
         rows.append(base)
         paths.append(path.assign(call_id=c.call_id))
 
@@ -55,6 +57,7 @@ def main() -> None:
     print(f"  matched to earnings:   {int(res['earnings_ts'].notna().sum())}")
     print(f"  with SUE:              {int(res['sue'].notna().sum())}")
     print(f"  with CAR_ff[2,60]:     {int(res['car_ff_2_60'].notna().sum())}")
+    print(f"  with post-call vol:    {int(res['vol_post'].notna().sum())}")
 
 
 if __name__ == "__main__":

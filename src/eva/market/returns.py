@@ -72,3 +72,14 @@ def sue(eps_actual: float, eps_estimate: float, price: float) -> float:
     if any(pd.isna(x) for x in (eps_actual, eps_estimate, price)) or price <= 0:
         return np.nan
     return (eps_actual - eps_estimate) / price
+
+
+def realized_vol(r: np.ndarray, pos: int, window: tuple[int, int],
+                 min_frac: float = 0.8) -> float:
+    """Std. of daily returns over [pos+lo, pos+hi]; needs min_frac of days present."""
+    lo, hi = pos + window[0], pos + window[1]
+    if lo < 0 or hi >= len(r):
+        return np.nan
+    seg = r[lo : hi + 1]
+    ok = seg[~np.isnan(seg)]
+    return float(ok.std(ddof=1)) if len(ok) >= min_frac * len(seg) else np.nan

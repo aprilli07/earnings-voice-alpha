@@ -6,7 +6,7 @@ When a CEO sounds more stressed than usual on an earnings call (shakier voice, m
 unusual pitch), does the stock do worse afterward, even after accounting for the actual
 results and what they said?
 
-> **Status:** Week 2 of 8 complete (returns + drift check). Results will be added here as they come in.
+> **Status:** Week 3 of 8 complete (first voice-vs-stock tests: no effect found on 2015–2018 data). Results will be added here as they come in.
 
 ---
 
@@ -99,6 +99,40 @@ Full report: [`reports/week2_returns.md`](reports/week2_returns.md)
 4. **Survivorship:** the sample tilts toward companies that still exist today. This is a
    stated limitation; fixing it needs paid data (CRSP).
 
+### Week 3 results: voice vs. stock outcomes
+
+Hypotheses were committed before testing: [`docs/HYPOTHESES.md`](docs/HYPOTHESES.md).
+Full report: [`reports/week3_results.md`](reports/week3_results.md)
+
+**Sample:** 1,395 calls from 589 companies (needs an earlier call for "vs. normal", stock
+data and an earnings surprise).
+
+| Pre-registered test | Effect of +1 SD vocal stress | t | p | Result |
+|---|---|---|---|---|
+| H1: post-call volatility | −0.3% | −0.28 | 0.78 | No effect |
+| H2: immediate reaction (days 0–1) | +0.14% | 0.63 | 0.53 | No effect |
+| H3: drift (days 2–60) | +0.06% | 0.16 | 0.87 | No effect |
+
+**Takeaways:**
+1. **No evidence that vocal stress predicts returns or volatility in 2015–2018 MAEC data.**
+   None of the three pre-registered tests is close to significant, and none has the predicted
+   sign.
+2. **The exploratory checks agree.** No single voice feature reaches |t| > 1.5 for any outcome.
+   One main-speaker-only result (volatility, t = −2.1) has the *opposite* sign to the
+   prediction and would not survive a correction for the ~40 exploratory tests run.
+3. **Why this may be a weak test rather than a final answer:** 42% of calls have only one
+   earlier call as their "normal"; speaker IDs can't be linked across calls, so changes in
+   who answers add noise; MAEC's features come from automatic alignment of low-quality audio.
+   All of these push effects toward zero.
+4. **The measurement itself works** ([`reports/measurement_checks.md`](reports/measurement_checks.md)):
+   who is speaking explains 6–19× more of the sentence-to-sentence voice variation than
+   shuffled labels, and a company's voice features correlate 0.44–0.66 with its previous call
+   (vs. ~0 for a random call). Executives do not sound measurably more stressed when they miss
+   estimates (+0.05 SD, t = 0.76), so the stress *interpretation* is unconfirmed.
+5. **Next:** the recent 2023–2026 calls (weeks 4–5) fix the main weaknesses: 8–12 calls per
+   company, identified speakers (CEO vs. CFO), and raw audio for better features. They are an
+   independent second test of the same hypotheses.
+
 ---
 
 ## Plan
@@ -124,7 +158,7 @@ Eight weeks at about 8–12 hours per week.
 - **Survivorship report:** how many companies are missing because they were later delisted
 - **Output:** `returns.parquet`, drift chart
 
-### Week 3: First results on MAEC
+### ✅ Week 3: First results on MAEC
 - Identify the main executive per call (most-spoken labeled speaker)
 - Summarize voice features per call: means, variability, share of extreme values
 - Build **executive-relative features**: z-scores vs. the company's previous calls
@@ -213,6 +247,7 @@ make index           # build data/processed/call_index.parquet
 make audit           # write reports/data_audit.md
 make market          # prices, factors, earnings (~25 min, resumable)
 make returns         # abnormal returns, SUE, drift check
+make week3           # voice features + pre-registered tests
 make test
 ```
 
