@@ -6,7 +6,7 @@ When a CEO sounds more stressed than usual on an earnings call (shakier voice, m
 unusual pitch), does the stock do worse afterward, even after accounting for the actual
 results and what they said?
 
-> **Status:** Week 1 of 8 complete (data audit). Results will be added here as they come in.
+> **Status:** Week 2 of 8 complete (returns + drift check). Results will be added here as they come in.
 
 ---
 
@@ -70,6 +70,35 @@ Full report: [`reports/data_audit.md`](reports/data_audit.md)
 | Calls with ≥ 2 earlier calls from the same company | 1,254 (thin history: fixed by recent data) |
 | Gaps | December 2016 has no calls |
 
+### Week 2 returns summary
+
+Full report: [`reports/week2_returns.md`](reports/week2_returns.md)
+
+| | |
+|---|---|
+| Calls with price data | 2,269 of 3,194 (355 of 1,178 companies are gone from Yahoo: delisted, acquired or renamed) |
+| Calls with earnings surprise (SUE) | 2,190 |
+| Calls with 60-day abnormal returns | 2,263 |
+| Release timing from Yahoo timestamps | 1,301 before open, 1,076 after close, 18 during hours, 799 unknown |
+| Immediate reaction, top vs. bottom surprise decile (days 0–1) | **+10.5%** (t = 11.5) |
+| Drift, top vs. bottom decile (days 2–60) | +0.4% (t = 0.3, not significant) |
+
+![cumulative returns by surprise decile](reports/figures/pead_paths.png)
+
+**Takeaways:**
+1. **The pipeline is correct.** Returns jump exactly on day 0 and scale with the size of the
+   earnings surprise.
+2. **Classic post-earnings drift is gone in this sample.** Prices absorb the news within a day
+   or two, consistent with research showing drift has largely disappeared for larger stocks
+   since the 2000s.
+3. **What it means for the voice test:** the bar is high, because the market prices the
+   *content* of earnings news quickly. Voice must carry information that numbers and words
+   don't. A positive result also can't just be drift in disguise. Week 3 therefore tests
+   three outcomes: the day 0–1 reaction beyond what SUE explains, days 2–60 drift, and
+   post-call volatility.
+4. **Survivorship:** the sample tilts toward companies that still exist today. This is a
+   stated limitation; fixing it needs paid data (CRSP).
+
 ---
 
 ## Plan
@@ -84,7 +113,7 @@ Eight weeks at about 8–12 hours per week.
 - Data audit report with charts
 - **Output:** `call_index.parquet`, `maec_sentences.parquet`, `reports/data_audit.md`
 
-### Week 2: Stock data and returns
+### ✅ Week 2: Stock data and returns
 - Daily prices for all MAEC companies plus a market benchmark
 - Fama-French 5 factors + momentum
 - **Abnormal returns** over trading-day windows [0,1], [2,5], [2,20], [2,60] after each call:
@@ -182,6 +211,8 @@ uv sync              # creates a Python 3.11 environment with core dependencies
 make data            # download MAEC (~270 MB)
 make index           # build data/processed/call_index.parquet
 make audit           # write reports/data_audit.md
+make market          # prices, factors, earnings (~25 min, resumable)
+make returns         # abnormal returns, SUE, drift check
 make test
 ```
 
@@ -212,8 +243,10 @@ uv sync --extra models    # scikit-learn, LightGBM, linearmodels, SHAP
 
 ## Methodology notes
 
-- **Event timing.** Call time (before open vs. after close) is not in MAEC. Drift windows start
-  on trading day +2 after the call date, which is safe either way.
+- **Event timing.** MAEC has no call times, so each call is matched to Yahoo's earnings
+  release timestamp (within 3 days). Before-open and during-hours releases make day 0 the
+  release date; after-close releases make it the next trading day. Unmatched calls are treated
+  as after-close, which can only delay day 0. Day 0 is never before the call itself.
 - **No lookahead.** Executive-relative features use only *earlier* calls. Factor betas are
   estimated on a window ending 30 trading days before the call. Models are trained only on
   past quarters.

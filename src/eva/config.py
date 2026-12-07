@@ -32,11 +32,21 @@ class Sample(BaseModel):
     end_date: date
 
 
+class Market(BaseModel):
+    price_start: date
+    price_end: date
+    estimation_window: tuple[int, int]
+    min_estimation_obs: int
+    match_max_days: int
+    sue_price_lag: int
+
+
 class Config(BaseModel):
     paths: Paths
     sources: dict[str, Source]
     sample: Sample
     event_windows: list[tuple[int, int]]
+    market: Market
 
 
 def load_config(path: Path | None = None) -> Config:

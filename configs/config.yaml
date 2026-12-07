@@ -21,3 +21,11 @@ event_windows:
   - [2, 5]
   - [2, 20]
   - [2, 60]
+
+market:
+  price_start: 2013-11-01      # ~250 trading days before the first call (estimation window)
+  price_end: 2019-01-31        # ~60 trading days after the last call
+  estimation_window: [-250, -30]
+  min_estimation_obs: 120
+  match_max_days: 3            # call date vs. Yahoo earnings date tolerance (calendar days)
+  sue_price_lag: 5             # scale EPS surprise by the price 5 trading days before day 0
