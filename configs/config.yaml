@@ -1,0 +1,23 @@
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  figures: reports/figures
+
+sources:
+  maec:
+    repo: https://github.com/Earnings-Call-Dataset/MAEC-A-Multimodal-Aligned-Earnings-Conference-Call-Dataset-for-Financial-Risk-Prediction.git
+    dir: maec
+
+# Sample filters applied when building the call index.
+sample:
+  min_sentences: 20       # drop calls too short to say anything about voice
+  start_date: 2015-01-01
+  end_date: 2026-12-31
+
+# Abnormal-return windows in trading days relative to the event day (used from week 2).
+event_windows:
+  - [0, 1]
+  - [2, 5]
+  - [2, 20]
+  - [2, 60]

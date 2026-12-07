@@ -1,0 +1,22 @@
+# Data is never committed: it is large and some of it is licensed.
+data/raw/*
+data/interim/*
+data/processed/*
+!data/**/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Secrets (Hugging Face token, API keys)
+.env
+
+# OS
+.DS_Store

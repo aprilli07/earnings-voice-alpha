@@ -1,0 +1,70 @@
+[project]
+name = "earnings-voice-alpha"
+version = "0.1.0"
+description = "Do executives' vocal cues on earnings calls predict post-earnings returns?"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "pandas>=2.2",
+    "pyarrow>=17",
+    "duckdb>=1.1",
+    "pydantic>=2.8",
+    "pyyaml>=6.0",
+    "yfinance>=0.2.50",
+    "pandas-market-calendars>=4.4",
+    "matplotlib>=3.9",
+    "seaborn>=0.13",
+    "statsmodels>=0.14",
+    "tqdm>=4.66",
+    "requests>=2.32",
+    "tabulate>=0.10.0",
+]
+
+[project.optional-dependencies]
+# Installed in later weeks so week 1 stays light on disk.
+audio = [
+    "mlx-whisper>=0.4",
+    "pyannote.audio>=3.3",
+    "opensmile>=2.5",
+    "librosa>=0.10",
+]
+text = [
+    "torch>=2.4",
+    "transformers>=4.44",
+]
+models = [
+    "scikit-learn>=1.5",
+    "lightgbm>=4.5",
+    "linearmodels>=6.0",
+    "shap>=0.46",
+    "quantstats>=0.0.62",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.6",
+    "pre-commit>=3.8",
+    "ipykernel>=6.29",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/eva"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.uv]
+python-preference = "only-managed"

@@ -1,0 +1,21 @@
+.PHONY: data index audit test lint all
+
+RAW := data/raw
+MAEC_REPO := https://github.com/Earnings-Call-Dataset/MAEC-A-Multimodal-Aligned-Earnings-Conference-Call-Dataset-for-Financial-Risk-Prediction.git
+
+data:
+	@test -d $(RAW)/maec || git clone --depth 1 $(MAEC_REPO) $(RAW)/maec
+
+index:
+	uv run python scripts/build_index.py
+
+audit:
+	uv run python scripts/data_audit.py
+
+test:
+	uv run pytest -q
+
+lint:
+	uv run ruff check src scripts tests
+
+all: data index audit test
