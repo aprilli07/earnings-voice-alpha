@@ -45,7 +45,7 @@ How far a CEO's voice moves from *their own usual voice* is a much cleaner stres
 | Layer | Source | Years | Calls | Raw audio? | Role |
 |---|---|---|---|---|---|
 | **1. Historical** | [MAEC](https://github.com/Earnings-Call-Dataset/) (Li et al., CIKM 2020) | 2015–2018 | 3,194 usable | No: 29 Praat voice features per sentence | Main test on a large sample |
-| **2. Recent** | Collected from company investor-relations sites / official channels | 2023–2026 | ~1,000 target (S&P 100 × 8–12 quarters) | Yes | Does it still work today? Richer features, deeper per-company history |
+| **2. Recent** | Castify podcast feeds (unofficial rebroadcasts; private research use, never redistributed) | 2025–2026 (8 large caps from 2020) | 817 calls, 83 of the S&P 100 | Yes | Independent retest with known speakers and raw audio |
 | **3. Showcase** | Jensen Huang's Senate Banking testimony (Dec 3, 2026) + NVIDIA earnings calls | 2023–2026 | 1 + ~12 | Yes | Demo chart: one CEO's voice under pressure vs. his normal |
 
 Plus, all free:
@@ -165,13 +165,21 @@ Eight weeks at about 8–12 hours per week.
 - First look: correlations and simple regressions of voice features on abnormal returns
 - **Output:** `voice_features_maec.parquet`, first results table
 
-### Week 4: Collect recent calls
-- Universe: S&P 100 (includes NVIDIA), last 8–12 quarters each
-- Collector for earnings-call audio from investor-relations pages and official channels,
-  after checking each source's terms of use
-- **Disk-friendly:** convert to 16 kHz mono (~10 MB/hour), keep total under ~10 GB
-- Start with NVIDIA's last 12 calls, then scale
-- **Output:** recent call index + audio
+### Week 4: Collect recent calls (done)
+- **Source decision:** paid audio APIs cost $74–129/month and official free sources keep no
+  back catalog (Apple deletes replays after 2 weeks; NVIDIA keeps one quarter). Castify's free
+  podcast feeds were the only free source with history. They are unofficial rebroadcasts, so
+  the audio is kept private (gitignored) and only derived features and results are published.
+- Universe: current S&P 100. Found 83 companies, 817 calls: 8 large caps with ~29 calls
+  (2020–2026), 75 companies with 7–8 calls (2025–2026); 17 companies not on Castify.
+- Only 140 of 817 episodes (mostly late 2026) list participants with roles; the rest will
+  need speakers identified from the operator's introductions in the transcript.
+- Audio converted to 16 kHz mono Opus (~11 MB/hour): 8.0 GB total, 12.6 hours to download.
+  Resumable collector with a disk-space guard; 3 transient server errors succeeded on retry.
+- **Result:** all 817 calls downloaded. Median length 60 min (feed durations match the files
+  to within 1 s). Flagged for week 5 checks: COST Q3 2025 (5 min, likely truncated), VZ Q1 2025
+  (19 min), TMUS Q4 2025 (132 min, unusually long).
+- **Output:** `data/raw/recent/episodes.parquet` + audio
 
 ### Week 5: Process recent audio
 - Transcribe with `mlx-whisper` (local, free)

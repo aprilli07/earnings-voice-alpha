@@ -29,3 +29,9 @@ market:
   min_estimation_obs: 120
   match_max_days: 3            # call date vs. Yahoo earnings date tolerance (calendar days)
   sue_price_lag: 5             # scale EPS surprise by the price 5 trading days before day 0
+
+recent:
+  dir: recent                  # under data/raw; gitignored, private research use only
+  min_free_gb: 5               # stop downloading below this much free disk
+  pause_seconds: 2             # politeness delay between downloads
+  opus_bitrate: 24k            # 16 kHz mono speech, ~11 MB per hour

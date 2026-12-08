@@ -41,12 +41,20 @@ class Market(BaseModel):
     sue_price_lag: int
 
 
+class Recent(BaseModel):
+    dir: str
+    min_free_gb: float
+    pause_seconds: float
+    opus_bitrate: str
+
+
 class Config(BaseModel):
     paths: Paths
     sources: dict[str, Source]
     sample: Sample
     event_windows: list[tuple[int, int]]
     market: Market
+    recent: Recent
 
 
 def load_config(path: Path | None = None) -> Config:
